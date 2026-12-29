@@ -186,3 +186,5 @@ table.tbl{border-collapse:collapse;width:100%}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#e7e9e2 25%,#f3f4f0 50%,#e7e9e2 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin:14px 0}
 @keyframes sh{to{background-position:-200% 0}}
 .note{background:var(--gold-100);border:1px solid #ecd9a3;border-radius:var(--r-md);padding:11px 14px;font-size:14px;color:#6b4f12}
+
+.tagline{margin:14px 0 0;width:fit-content;font-family:var(--display);font-size:15px;letter-spacing:.02em;color:var(--gold-500)}

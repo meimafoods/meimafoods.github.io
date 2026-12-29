@@ -39,7 +39,7 @@ const PAGES = {
 /* ---------- boot ---------- */
 if (!configured) renderConfigHelp();
 else {
-  app.innerHTML = `<div class="splash"><img src="assets/logo.png" alt="MeiMa"></div>`;
+  app.innerHTML = `<div class="splash"><img src="assets/logo-mark.png" alt="MeiMa"></div>`;
   window.addEventListener('hashchange', route);
   onSession(async (state, err) => {
     if (busy) return;
@@ -52,15 +52,15 @@ else {
 }
 
 function renderConfigHelp() {
-  app.innerHTML = `<div class="auth-form" style="min-height:100vh"><div class="auth-card"><img class="mobile-logo" style="display:block" src="assets/logo.png" alt="MeiMa">
+  app.innerHTML = `<div class="auth-form" style="min-height:100vh"><div class="auth-card"><img class="mobile-logo" style="display:block" src="assets/logo-mark.png" alt="MeiMa">
     <h1>Connect Firebase</h1><p class="muted">Open <b>js/firebase-config.js</b> and paste your Firebase web app config, then reload this page. Step 5 of SETUP.md shows where to find it.</p></div></div>`;
 }
 
 /* ---------- auth screens ---------- */
 function authLayout(inner) {
-  app.innerHTML = `<div class="auth"><section class="auth-brand"><div><img src="assets/logo.png" alt="MeiMa"><h2>Every batch, bill and rupee in one place.</h2>
+  app.innerHTML = `<div class="auth"><section class="auth-brand"><div><img src="assets/logo-mark.png" alt="MeiMa"><p class="tagline">The true aroma in every dish</p><h2>Every batch, bill and rupee in one place.</h2>
     <p>Purchases, production, stock, invoices and cash for Meima Foods, working together.</p></div><small style="color:#86a08b">Meima Foods operations</small></section>
-    <section class="auth-form"><div class="auth-card"><img class="mobile-logo" src="assets/logo.png" alt="MeiMa">${inner}</div></section></div>`;
+    <section class="auth-form"><div class="auth-card"><img class="mobile-logo" src="assets/logo-mark.png" alt="MeiMa">${inner}</div></section></div>`;
 }
 
 function renderLogin() {
@@ -141,7 +141,7 @@ async function startApp() {
   const p = session.profile;
   const visible = NAV.map(g => ({ ...g, items: g.items.filter(i => !(i.admin && !isAdmin()) && !(i.money && !canSeeMoney())) })).filter(g => g.items.length);
   app.innerHTML = `<div class="app" id="shell">
-    <aside class="side" id="side"><div class="brand"><img src="assets/logo.png" alt="MeiMa"><small>${esc(getSettings().companyName)}</small></div>
+    <aside class="side" id="side"><div class="brand"><img src="assets/logo-mark.png" alt="MeiMa"><small>${esc(getSettings().companyName)}</small></div>
       <nav>${visible.map(g => `<div class="grp">${esc(g.group)}</div>` + g.items.map(i => `<a class="nav-a" href="#/${i.id}" data-id="${i.id}">${icon(i.icon)}<span>${esc(i.label)}</span>${i.soon ? '<span class="soon">soon</span>' : ''}</a>`).join('')).join('')}</nav>
       <div class="me"><div class="avatar">${esc((p.name || p.email || '?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name || p.email)}</b><span>${esc(ROLES[p.role] || p.role)}</span></div>
         <button class="icon-btn" id="lo" title="Sign out" aria-label="Sign out">${icon('logout')}</button></div></aside>
