@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- who is asking ----
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().active == true;
+    }
+    function isAdmin() { return active() && profile().role == 'admin'; }
+    function isStaff() { return active() && profile().role in ['admin', 'staff']; }
+
+    // ---- people and first-time setup ----
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // the very first administrator can create their own profile, once
+      allow create: if isAdmin()
+        || (request.auth.uid == uid
+            && request.resource.data.role == 'admin'
+            && request.resource.data.active == true
+            && !exists(/databases/$(database)/documents/system/bootstrap));
+      allow update, delete: if isAdmin();
+    }
+    match /system/bootstrap {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/system/bootstrap)
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ---- masters: everyone signed in can read, admins change ----
+    match /settings/{id}   { allow read: if active(); allow write: if isAdmin(); }
+    match /products/{id}   { allow read: if active(); allow write: if isAdmin(); }
+    match /boms/{id}       { allow read: if active(); allow write: if isAdmin(); }
+    match /chargeTypes/{id}{ allow read: if active(); allow write: if isAdmin(); }
+    // staff may add materials and vendors while recording a purchase
+    match /materials/{id}  { allow read: if active(); allow write: if isStaff(); }
+    match /vendors/{id}    { allow read: if isStaff(); allow write: if isStaff(); }
+    match /customers/{id}  { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /accounts/{id}   { allow read: if isStaff(); allow write: if isAdmin(); }
+
+    // ---- daily work (used by the next build steps) ----
+    // stock and production are visible to viewers; money records are not
+    match /stock/{id}        { allow read: if active();  allow write: if isStaff(); }
+    match /stockMoves/{id}   { allow read: if active();  allow write: if isStaff(); }
+    match /batches/{id}      { allow read: if active();  allow write: if isStaff(); }
+    match /fgStock/{id}      { allow read: if active();  allow write: if isStaff(); }
+    match /purchases/{id}    { allow read: if isStaff(); allow create, update: if isStaff(); allow delete: if isAdmin(); }
+    match /invoices/{id}     { allow read: if isStaff(); allow create, update: if isStaff(); allow delete: if isAdmin(); }
+    match /payments/{id}     { allow read: if isStaff(); allow create, update: if isStaff(); allow delete: if isAdmin(); }
+    match /expenses/{id}     { allow read: if isStaff(); allow create, update: if isStaff(); allow delete: if isAdmin(); }
+    match /counters/{id}     { allow read, write: if isStaff(); }
+
+    // everything else is closed
+    match /{document=**} { allow read, write: if false; }
+  }
+}
